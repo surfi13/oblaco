@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="true"
@@ -18,17 +19,24 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Oblaco">
         <activity
-            android:name=".MainActivity"
+            android:name=".UserActivity"
+            android:screenOrientation="portrait" />
+
+        <activity android:name=".MainActivity" />
+
+        <activity android:name=".LoadedUserDataActivity" />
+        <activity android:name=".ChatActivity" />
+        <activity android:name=".UsersListActivity" />
+
+        <activity
+            android:name=".SignActivity"
+            android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".UserActivity"
-            android:screenOrientation="portrait" />
     </application>
 
 </manifest>

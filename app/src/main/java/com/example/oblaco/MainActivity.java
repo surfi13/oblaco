@@ -10,8 +10,11 @@ import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -31,13 +34,47 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         layoutInflater = LayoutInflater.from(this);
-
-        new UserStaticInfo();
         Init();
 
         ListView listView = findViewById(R.id.listView);
         userListAdapter = new UserListAdapter();
         listView.setAdapter(userListAdapter);
+
+        LoadUserFromFirestore();
+    }
+
+    private void LoadUserFromFirestore() {
+        if (UserStaticInfo.profileId == null) {
+            UserStaticInfo.users.clear();
+            userListAdapter.notifyDataSetChanged();
+            return;
+        }
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collection(UserStaticInfo.COLLECTION_USERS)
+                .document(UserStaticInfo.profileId)
+                .get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    UserStaticInfo.users.clear();
+
+                    if (documentSnapshot.exists()) {
+                        String name = documentSnapshot.getString(
+                                UserStaticInfo.FIELD_NAME);
+                        String state = documentSnapshot.getString(
+                                UserStaticInfo.FIELD_STATE);
+                        Long ageLong = documentSnapshot.getLong(
+                                UserStaticInfo.FIELD_AGE);
+                        int age = ageLong != null ? ageLong.intValue() : 0;
+
+                        UserStaticInfo.users.add(new User(name, state, age, 0));
+                    }
+
+                    userListAdapter.notifyDataSetChanged();
+                })
+                .addOnFailureListener(e -> {
+                    UserStaticInfo.users.clear();
+                    userListAdapter.notifyDataSetChanged();
+                });
     }
 
     private void Init() {
@@ -74,6 +111,15 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
+    public void OpenChat(View view) {
+        if (UserStaticInfo.profileId == null) {
+            Toast.makeText(this, "Сначала войдите в аккаунт",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        startActivity(new Intent(this, UsersListActivity.class));
+    }
+
     public static void UpdateListAndUserPanel(User user) {
         userListAdapter.notifyDataSetChanged();
         InitPanel(user);
@@ -108,8 +154,7 @@ public class MainActivity extends AppCompatActivity {
             nameView.setText(currentUser.getName());
             stateView.setText(currentUser.getState());
 
-            switch (currentUser.getStateSignal())
-            {
+            switch (currentUser.getStateSignal()) {
                 case 0:
                     StateRound.setBackgroundResource(R.drawable.back_offline);
                     break;

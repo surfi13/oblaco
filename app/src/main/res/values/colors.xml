@@ -1,3 +1,5 @@
 <resources>
     <color name="colorWhiteSmoke">#CFCFCF</color>
+    <color name="colorSmoke">#CFCFCF</color>
+    <color name="colorBlackSmoke">#1E1E1E</color>
 </resources>
